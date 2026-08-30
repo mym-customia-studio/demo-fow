@@ -183,21 +183,6 @@ img{max-width:100%;display:block}
 .hero-centro .hero-cta{position:relative;justify-content:center;margin-top:18px;animation:asoma .5s ease-out 1.8s both}
 @keyframes asoma{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
-/* ---- datos ---- */
-.datos{border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);background:rgba(255,255,255,.72);backdrop-filter:none}
-.datos-in{display:grid;grid-template-columns:1fr 1fr;max-width:1120px;margin:0 auto}
-.dato{padding:26px 22px;border-right:1px solid var(--linea)}
-.dato:nth-child(2n){border-right:0}
-.dato:nth-child(-n+2){border-bottom:1px solid var(--linea)}
-.dato .n{font-family:"Bodoni Moda",serif;font-size:2.1rem;font-variant-numeric:tabular-nums}
-.dato .t{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gris);margin-top:2px}
-@media(min-width:760px){
-  .datos-in{grid-template-columns:repeat(4,1fr)}
-  .dato{border-bottom:0!important}
-  .dato:nth-child(2n){border-right:1px solid var(--linea)}
-  .dato:last-child{border-right:0}
-}
-
 /* ---- secciones ---- */
 section{padding:88px 0}
 .enc{max-width:640px;margin-bottom:44px}
@@ -302,7 +287,6 @@ footer li{list-style:none;margin-bottom:8px}
   section{padding:116px 0}
   .dos{gap:84px}
   .port{padding:170px 0 70px}
-  .datos .n{font-size:2.5rem}
 }
 
 @media (prefers-reduced-motion:reduce){

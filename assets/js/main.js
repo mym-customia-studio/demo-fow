@@ -31,20 +31,6 @@
   document.querySelectorAll(".rev").forEach(function(el){io.observe(el)});
 
   var red=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var fmt=function(n){return n.toLocaleString("es-AR")};
-  var cio=new IntersectionObserver(function(es){
-    es.forEach(function(e){
-      if(!e.isIntersecting)return;
-      var el=e.target,fin=parseInt(el.dataset.count,10),t0=null;
-      cio.unobserve(el);
-      if(red){el.textContent=fmt(fin);return}
-      var paso=function(ts){t0=t0||ts;var p=Math.min((ts-t0)/1300,1);
-        el.textContent=fmt(Math.round(fin*(1-Math.pow(1-p,3))));
-        if(p<1)requestAnimationFrame(paso)};
-      requestAnimationFrame(paso);
-    });
-  },{threshold:.6});
-  document.querySelectorAll("[data-count]").forEach(function(el){cio.observe(el)});
 
   // Video del hero: carga solo la versión que corresponde; con reduced-motion queda el poster
   var hvid=document.querySelector(".hero-video");
