@@ -107,7 +107,6 @@
   if(hvid&&!red){
     var hancho=matchMedia("(min-width:768px)").matches;
     hvid.poster="assets/img/poster-hero"+(hancho?"":"-movil")+".webp";
-    hvid.src="assets/video/hero-collage"+(hancho?"":"-movil")+".mp4";
     var hio=new IntersectionObserver(function(es){
       es.forEach(function(e){
         if(e.isIntersecting){var pr=hvid.play();if(pr)pr.catch(function(){})}
@@ -116,6 +115,14 @@
     },{threshold:.15});
     hio.observe(hvid);
     hvid.addEventListener("playing",function(){hvid.classList.add("listo")},{once:true});
+    // el src recién tras load: que el video no compita con el poster (LCP) por la red
+    var hcargar=function(){
+      hvid.src="assets/video/hero-collage"+(hancho?"":"-movil")+".mp4";
+      var hp=hvid.play();if(hp)hp.catch(function(){});
+    };
+    var hprog=function(){setTimeout(hcargar,2000)};
+    if(document.readyState==="complete")hprog();
+    else addEventListener("load",hprog,{once:true});
   }
 
   // La experiencia: video de fondo (solo la versión que corresponde) + entrada escalonada
@@ -132,15 +139,24 @@
     }
   }
   if(evid&&!red){
-    evid.src="assets/video/"+(matchMedia("(min-width:768px)").matches?"experiencia.mp4":"experiencia-movil.mp4");
+    var expVista=false;
     var eio=new IntersectionObserver(function(es){
       es.forEach(function(e){
+        expVista=e.isIntersecting;
         if(e.isIntersecting){var ep=evid.play();if(ep)ep.catch(function(){})}
         else evid.pause();
       });
     },{threshold:.15});
     eio.observe(evid);
     evid.addEventListener("playing",function(){evid.classList.add("listo")},{once:true});
+    // el src recién tras load, por la misma razón que el video del hero
+    var ecargar=function(){
+      evid.src="assets/video/"+(matchMedia("(min-width:768px)").matches?"experiencia.mp4":"experiencia-movil.mp4");
+      if(expVista){var ep2=evid.play();if(ep2)ep2.catch(function(){})}
+    };
+    var eprog=function(){setTimeout(ecargar,2000)};
+    if(document.readyState==="complete")eprog();
+    else addEventListener("load",eprog,{once:true});
   }
 
   // Retrato flotante: aparece solo mientras la historia está a la vista
