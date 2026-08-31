@@ -163,6 +163,11 @@
   var retrato=document.querySelector(".retrato"),historia=document.querySelector(".historia");
   if(retrato&&historia){
     var rvid=retrato.querySelector("video");
+    if(rvid){
+      var rcargar=function(){rvid.src="assets/video/fabricio-retrato.mp4"};
+      if(document.readyState==="complete")rcargar();
+      else addEventListener("load",rcargar,{once:true});
+    }
     var hobs=new IntersectionObserver(function(es){
       es.forEach(function(e){
         retrato.classList.toggle("visible",e.isIntersecting);
