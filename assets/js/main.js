@@ -32,6 +32,66 @@
 
   var red=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // Flechas de la vitrina de vinos (solo escritorio)
+  var tira=document.querySelector(".vitrina .tira");
+  if(tira){
+    var flechas=document.querySelectorAll(".vitrina .flecha");
+    flechas.forEach(function(f){
+      f.addEventListener("click",function(){
+        tira.scrollBy({left:f.classList.contains("der")?tira.clientWidth:-tira.clientWidth,behavior:red?"auto":"smooth"});
+      });
+    });
+    // atenuar la flecha del extremo alcanzado
+    var marcarFlechas=function(){
+      var max=tira.scrollWidth-tira.clientWidth;
+      flechas.forEach(function(f){
+        f.classList.toggle("apagada",f.classList.contains("izq")?tira.scrollLeft<=4:tira.scrollLeft>=max-4);
+      });
+    };
+    tira.addEventListener("scroll",marcarFlechas,{passive:true});
+    marcarFlechas();
+
+    // Entrada en cadena: cada tarjeta arranca cuando la anterior terminó su trazo
+    var cartas=[].slice.call(tira.querySelectorAll(".vcard"));
+    if(red){
+      cartas.forEach(function(c){c.classList.add("anima")});
+    }else{
+      var cola=[],corriendo=false;
+      var procesar=function(){
+        if(corriendo||!cola.length)return;
+        corriendo=true;
+        cola.shift().classList.add("anima");
+        setTimeout(function(){corriendo=false;procesar()},750);
+      };
+      var vobs=new IntersectionObserver(function(es){
+        es.forEach(function(e){
+          if(e.isIntersecting){vobs.unobserve(e.target);cola.push(e.target);procesar()}
+        });
+      },{threshold:.35});
+      cartas.forEach(function(c){vobs.observe(c)});
+    }
+
+    // Auto-avance en móvil: se frena definitivamente al primer toque y no corre fuera de pantalla
+    if(!red&&!matchMedia("(min-width:768px)").matches){
+      var vivo=true,alaVista=false;
+      ["pointerdown","touchstart","wheel"].forEach(function(ev){
+        tira.addEventListener(ev,function(){vivo=false},{passive:true,once:true});
+      });
+      var vio=new IntersectionObserver(function(es){
+        es.forEach(function(e){alaVista=e.isIntersecting});
+      },{threshold:.4});
+      vio.observe(tira);
+      var auto=setInterval(function(){
+        if(!vivo){clearInterval(auto);vio.disconnect();return}
+        if(!alaVista)return;
+        var c=tira.querySelector(".vcard");
+        var paso=(c?c.getBoundingClientRect().width:280)+16;
+        if(tira.scrollLeft>=tira.scrollWidth-tira.clientWidth-4)tira.scrollTo({left:0,behavior:"smooth"});
+        else tira.scrollBy({left:paso,behavior:"smooth"});
+      },2800);
+    }
+  }
+
   // Video del hero: carga solo la versión que corresponde; con reduced-motion queda el poster
   var hvid=document.querySelector(".hero-video");
   if(hvid&&!red){
@@ -44,6 +104,82 @@
     },{threshold:.15});
     hio.observe(hvid);
     hvid.addEventListener("playing",function(){hvid.classList.add("listo")},{once:true});
+  }
+
+  // La experiencia: video de fondo (solo la versión que corresponde) + entrada escalonada
+  var exp=document.querySelector(".experiencia"),evid=document.querySelector(".exp-video");
+  if(exp){
+    if(red){exp.classList.add("viva")}
+    else{
+      var eobs=new IntersectionObserver(function(es){
+        es.forEach(function(e){
+          if(e.isIntersecting){exp.classList.add("viva");eobs.disconnect()}
+        });
+      },{threshold:.25});
+      eobs.observe(exp);
+    }
+  }
+  if(evid&&!red){
+    evid.src="assets/video/"+(matchMedia("(min-width:768px)").matches?"experiencia.mp4":"experiencia-movil.mp4");
+    var eio=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){var ep=evid.play();if(ep)ep.catch(function(){})}
+        else evid.pause();
+      });
+    },{threshold:.15});
+    eio.observe(evid);
+    evid.addEventListener("playing",function(){evid.classList.add("listo")},{once:true});
+  }
+
+  // Retrato flotante: aparece solo mientras la historia está a la vista
+  var retrato=document.querySelector(".retrato"),historia=document.querySelector(".historia");
+  if(retrato&&historia){
+    var rvid=retrato.querySelector("video");
+    var hobs=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        retrato.classList.toggle("visible",e.isIntersecting);
+        if(rvid){
+          if(e.isIntersecting&&!red){var rp=rvid.play();if(rp)rp.catch(function(){})}
+          else rvid.pause();
+        }
+      });
+    },{threshold:.35});
+    hobs.observe(historia);
+  }
+
+  // Demo de una sola página: la navegación queda visible pero inerte (solo en la home)
+  if(document.querySelector(".hero")){
+    document.querySelectorAll(".nav-desk a,.menu-mov a,.btn-tienda,.menu-mov .btn-p,.vcard,.vitrina .btn,.hero-cta a,.retrato").forEach(function(a){
+      a.addEventListener("click",function(e){e.preventDefault()});
+    });
+  }
+
+  // Coreografía de entrada de la historia: una sola vez
+  if(historia){
+    if(red){historia.classList.add("viva")}
+    else{
+      var cobs=new IntersectionObserver(function(es){
+        es.forEach(function(e){
+          if(e.isIntersecting){historia.classList.add("viva");cobs.disconnect()}
+        });
+      },{threshold:.25});
+      cobs.observe(historia);
+    }
+  }
+
+  // Parallax sutil de la foto de la historia (solo PC): la foto va ~20px más lenta
+  var fotoH=historia?historia.querySelector(".foto"):null;
+  if(fotoH&&!red&&matchMedia("(min-width:900px)").matches){
+    var pTick=false;
+    var parallax=function(){
+      pTick=false;
+      var r=historia.getBoundingClientRect();
+      var p=(r.top+r.height/2-innerHeight/2)/innerHeight;
+      var y=Math.max(-20,Math.min(20,p*20));
+      fotoH.style.setProperty("--par",y.toFixed(1)+"px");
+    };
+    addEventListener("scroll",function(){if(!pTick){pTick=true;requestAnimationFrame(parallax)}},{passive:true});
+    parallax();
   }
 
   // Si la foto real existe, se aplica y se borra la etiqueta punteada
