@@ -51,24 +51,34 @@
     tira.addEventListener("scroll",marcarFlechas,{passive:true});
     marcarFlechas();
 
-    // Entrada en cadena: cada tarjeta arranca cuando la anterior terminó su trazo
+    // Entrada simple: todas las tarjetas aparecen la primera vez que la sección entra
+    var vitrina=tira.closest(".vitrina");
     var cartas=[].slice.call(tira.querySelectorAll(".vcard"));
-    if(red){
-      cartas.forEach(function(c){c.classList.add("anima")});
-    }else{
-      var cola=[],corriendo=false;
-      var procesar=function(){
-        if(corriendo||!cola.length)return;
-        corriendo=true;
-        cola.shift().classList.add("anima");
-        setTimeout(function(){corriendo=false;procesar()},750);
-      };
+    if(red){vitrina.classList.add("viva")}
+    else{
       var vobs=new IntersectionObserver(function(es){
         es.forEach(function(e){
-          if(e.isIntersecting){vobs.unobserve(e.target);cola.push(e.target);procesar()}
+          if(e.isIntersecting){vitrina.classList.add("viva");vobs.disconnect()}
         });
-      },{threshold:.35});
-      cartas.forEach(function(c){vobs.observe(c)});
+      },{threshold:.2});
+      vobs.observe(vitrina);
+    }
+
+    // Tarjeta activa en móvil: la centrada por el snap dibuja su contorno
+    if(!matchMedia("(min-width:768px)").matches){
+      var aTick=false;
+      var marcarActiva=function(){
+        var centro=tira.scrollLeft+tira.clientWidth/2,mejor=null,dist=1e9;
+        cartas.forEach(function(c){
+          var d=Math.abs(c.offsetLeft+c.offsetWidth/2-centro);
+          if(d<dist){dist=d;mejor=c}
+        });
+        cartas.forEach(function(c){c.classList.toggle("activa",c===mejor)});
+      };
+      tira.addEventListener("scroll",function(){
+        if(!aTick){aTick=true;requestAnimationFrame(function(){aTick=false;marcarActiva()})}
+      },{passive:true});
+      marcarActiva();
     }
 
     // Auto-avance en móvil: se frena definitivamente al primer toque y no corre fuera de pantalla
@@ -88,7 +98,7 @@
         var paso=(c?c.getBoundingClientRect().width:280)+16;
         if(tira.scrollLeft>=tira.scrollWidth-tira.clientWidth-4)tira.scrollTo({left:0,behavior:"smooth"});
         else tira.scrollBy({left:paso,behavior:"smooth"});
-      },2800);
+      },4000);
     }
   }
 
