@@ -105,7 +105,9 @@
   // Video del hero: carga solo la versión que corresponde; con reduced-motion queda el poster
   var hvid=document.querySelector(".hero-video");
   if(hvid&&!red){
-    hvid.src="assets/video/"+(matchMedia("(min-width:768px)").matches?"hero-collage.mp4":"hero-collage-movil.mp4");
+    var hancho=matchMedia("(min-width:768px)").matches;
+    hvid.poster="assets/img/poster-hero"+(hancho?"":"-movil")+".webp";
+    hvid.src="assets/video/hero-collage"+(hancho?"":"-movil")+".mp4";
     var hio=new IntersectionObserver(function(es){
       es.forEach(function(e){
         if(e.isIntersecting){var pr=hvid.play();if(pr)pr.catch(function(){})}

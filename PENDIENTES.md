@@ -20,6 +20,11 @@ Antes de deployar: convertir todo a WebP (~80), hero ≤180 KB, resto ≤120 KB,
 ancho máx 1600px hero / 1200px resto, y actualizar las referencias a .webp.
 
 ## Notas
+- OJO preloads de fuentes: el index precarga dos woff2 de Google Fonts con URL
+  versionada (Archivo v25 y Fraunces v38). Si Google rota la versión, el preload
+  apunta a un archivo viejo y desperdicia una descarga sin romper nada — re-verificar
+  las URLs (pidiendo el CSS de fonts.googleapis.com con UA de Chrome) después de
+  cada re-medición o cada tanto.
 - "Ver la carta" en Restaurante es un ancla muerta a propósito (se muestra en la reunión).
 - Selector ES/PT/EN es visual, no traduce (demo).
 - Todos los textos salen de la web actual de FOW, adaptados mínimamente.
